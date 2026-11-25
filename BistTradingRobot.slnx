@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BistTradingRobot.Analysis/BistTradingRobot.Analysis.csproj" />
+    <Project Path="src/BistTradingRobot.App/BistTradingRobot.App.csproj" />
+    <Project Path="src/BistTradingRobot.Backtest/BistTradingRobot.Backtest.csproj" />
+    <Project Path="src/BistTradingRobot.Brokers/BistTradingRobot.Brokers.csproj" />
+    <Project Path="src/BistTradingRobot.Core/BistTradingRobot.Core.csproj" />
+    <Project Path="src/BistTradingRobot.Data/BistTradingRobot.Data.csproj" />
+    <Project Path="src/BistTradingRobot.PaperTrading/BistTradingRobot.PaperTrading.csproj" />
+    <Project Path="src/BistTradingRobot.Strategy/BistTradingRobot.Strategy.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BistTradingRobot.Tests/BistTradingRobot.Tests.csproj" />
+  </Folder>
+</Solution>

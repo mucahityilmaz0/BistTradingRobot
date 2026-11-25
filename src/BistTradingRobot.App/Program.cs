@@ -1,0 +1,109 @@
+﻿using System.IO;
+using Microsoft.EntityFrameworkCore;
+using BistTradingRobot.Data.Database;
+using BistTradingRobot.Core.Models;
+using BistTradingRobot.Data.Repositories;
+using BistTradingRobot.Data.Providers;
+
+
+
+// 1. Data klasörünün yolunu belirle
+string projectDirectory = Directory.GetCurrentDirectory();
+
+string dataDirectory = Path.Combine(projectDirectory, "data");
+
+// 2. Klasör yoksa oluştur
+Directory.CreateDirectory(dataDirectory);
+
+// 3. Veritabanı dosyasının yolunu belirle
+string databasePath = Path.Combine(dataDirectory, "bist-trading.db");
+
+// 4. SQLite bağlantısını yapılandır
+var options = new DbContextOptionsBuilder<TradingDbContext>()
+    .UseSqlite($"Data Source={databasePath}")
+    .Options;
+
+// 5. DbContext oluştur ve veritabanını başlat
+await using var context = new TradingDbContext(options);
+
+await DatabaseInitializer.InitializeAsync(context);
+
+Console.WriteLine("Database initialized successfully!");
+Console.WriteLine($"Database location: {databasePath}");
+
+var tables = await context.Database
+    .GetPendingMigrationsAsync();
+
+Console.WriteLine($"Pending migrations: {tables.Count()}");
+
+var connection = context.Database.GetDbConnection();
+
+await connection.OpenAsync();
+
+await using var command = connection.CreateCommand();
+
+command.CommandText = @"
+    SELECT name
+    FROM sqlite_master
+    WHERE type = 'table';
+";
+
+await using var reader = await command.ExecuteReaderAsync();
+
+while (await reader.ReadAsync())
+{
+    Console.WriteLine($"Table: {reader.GetString(0)}");
+}
+
+// Repository oluştur
+var repository = new StockPriceRepository(context);
+
+var pricesInRange = await repository.GetByDateRangeAsync(
+    "BFREN",
+    new DateTime(2026, 11, 17),
+    new DateTime(2026, 11, 19)
+);
+
+
+// BFREN kayıtlarını getir
+var prices = await repository.GetBySymbolAsync("BFREN");
+
+// Kayıtları ekrana yazdır
+foreach (var price in prices)
+{
+    Console.WriteLine(
+        $"Symbol: {price.Symbol} | " +
+        $"Date: {price.Date:dd.MM.yyyy} | " +
+        $"Open: {price.Open} | " +
+        $"High: {price.High} | " +
+        $"Low: {price.Low} | " +
+        $"Close: {price.Close} | " +
+        $"Volume: {price.Volume}");
+}
+
+foreach (var price in pricesInRange)
+{
+    Console.WriteLine(
+        $"Symbol: {price.Symbol} | Date: {price.Date:dd.MM.yyyy} | Close: {price.Close}"
+    );
+}
+
+using var httpClient = new HttpClient();
+
+httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3"
+);  
+
+YahooFinanceProvider provider = new YahooFinanceProvider(httpClient);
+
+List<StockPrice> marketPrices = await provider.GetMarketDataAsync(
+    "BFREN",
+    new DateTime(2026, 11, 1),
+    new DateTime(2026, 11, 24) 
+);
+
+Console.WriteLine($"Retrieved {marketPrices.Count} market prices for BFREN from Yahoo Finance.");   
+
+int addedCount = await repository.AddRangeAsync(marketPrices);
+Console.WriteLine($"Added {addedCount} market prices to the database.");
+
