@@ -4,6 +4,7 @@ using BistTradingRobot.Data.Database;
 using BistTradingRobot.Core.Models;
 using BistTradingRobot.Data.Repositories;
 using BistTradingRobot.Data.Providers;
+using BistTradingRobot.Analysis.Indicators;
 
 
 
@@ -65,11 +66,37 @@ var pricesInRange = await repository.GetByDateRangeAsync(
 );
 
 
+
+
+
 // BFREN kayıtlarını getir
 var prices = await repository.GetBySymbolAsync("BFREN");
 
+var orderedPrices = prices
+    .OrderBy(x => x.Date)
+    .ToList();
+
+var closingPrices = orderedPrices
+    .Select(x => x.Close)
+    .ToList();
+Console.WriteLine($"Total closing prices: {closingPrices.Count}");
+// Calculate EMA
+var emaCalculator = new EmaCalculator();
+var ema9 = emaCalculator.CalculateEma(closingPrices, 9);
+var ema14 = emaCalculator.CalculateEma(closingPrices, 14);
+
+for (int i = 0; i < orderedPrices.Count; i++)
+{
+    Console.WriteLine(
+        $"Date: {orderedPrices[i].Date:dd.MM.yyyy} | " +
+        $"Close: {closingPrices[i]} | " +
+        $"EMA 9: {ema9[i]?.ToString("F2") ?? "-"} | " +
+        $"EMA 14: {ema14[i]?.ToString("F2") ?? "-"}"
+    );
+}
+
 // Kayıtları ekrana yazdır
-foreach (var price in prices)
+/*foreach (var price in prices)
 {
     Console.WriteLine(
         $"Symbol: {price.Symbol} | " +
@@ -86,7 +113,7 @@ foreach (var price in pricesInRange)
     Console.WriteLine(
         $"Symbol: {price.Symbol} | Date: {price.Date:dd.MM.yyyy} | Close: {price.Close}"
     );
-}
+}*/
 
 using var httpClient = new HttpClient();
 
