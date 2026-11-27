@@ -79,11 +79,29 @@ var orderedPrices = prices
 var closingPrices = orderedPrices
     .Select(x => x.Close)
     .ToList();
+var dates = orderedPrices
+    .Select(x => x.Date)
+    .ToList();
+
 Console.WriteLine($"Total closing prices: {closingPrices.Count}");
 // Calculate EMA
 var emaCalculator = new EmaCalculator();
 var ema9 = emaCalculator.CalculateEma(closingPrices, 9);
 var ema14 = emaCalculator.CalculateEma(closingPrices, 14);
+
+var crossover = CrossoverDetector.Detect(ema9, ema14, dates);
+
+if (crossover != null)
+{
+    Console.WriteLine($"Crossover Type: {crossover.Type}");
+    Console.WriteLine($"Crossover Date: {crossover.Date:dd.MM.yyyy}");
+    Console.WriteLine($"Series 1 Value: {crossover.Series1Value:F2}");
+    Console.WriteLine($"Series 2 Value: {crossover.Series2Value:F2}");
+}
+else
+{
+    Console.WriteLine("No crossover detected.");
+}
 
 for (int i = 0; i < orderedPrices.Count; i++)
 {

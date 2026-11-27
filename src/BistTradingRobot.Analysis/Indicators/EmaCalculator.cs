@@ -38,5 +38,6 @@ public class EmaCalculator
         }
 
         return emaValues;
+        
     }
 }
