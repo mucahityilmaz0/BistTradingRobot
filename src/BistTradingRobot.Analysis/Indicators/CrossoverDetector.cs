@@ -2,50 +2,58 @@ namespace BistTradingRobot.Analysis.Indicators
 {
     public class CrossoverDetector
     {
-        public static CrossoverResult? Detect(
+        public static List<CrossoverResult> Detect(
             List<decimal?> series1,
             List<decimal?> series2,
-            List<DateTime> dates)
+            List<DateTime> dates,
+            string series1Name,
+            string series2Name)
         {
+            var crossovers = new List<CrossoverResult>();
             if (series1.Count != series2.Count || 
                 series1.Count != dates.Count || 
                 series1.Count < 2 ||
                 series2.Count < 2)
                 throw new ArgumentException("Series must have the same length.");
 
-            CrossoverResult? lastCrossover = null;
             for (int i = 1; i < series1.Count; i++)
             {
-                if(series1[i-1]== null || series2[i-1]==null
-                    || series1[i]==null || series2[i]==null)
+                if (series1[i - 1] is not decimal previousSeries1Value ||
+                    series2[i - 1] is not decimal previousSeries2Value ||
+                    series1[i] is not decimal currentSeries1Value ||
+                    series2[i] is not decimal currentSeries2Value)
                 {
                     continue;
                 }
-                if (series1[i - 1] < series2[i - 1] &&
-                    ( series1[i] > series2[i]))
+                if (previousSeries1Value < previousSeries2Value &&
+                    currentSeries1Value > currentSeries2Value)
                 {
-                    lastCrossover = new CrossoverResult
+                    crossovers.Add(new CrossoverResult
                 {
                     Type = CrossoverType.GoldenCross,
                     Date = dates[i],
-                    Series1Value = series1[i].Value,
-                    Series2Value = series2[i].Value
-                };
+                    Series1Name = series1Name,
+                    Series2Name = series2Name,
+                    Series1Value = currentSeries1Value,
+                    Series2Value = currentSeries2Value
+                });
                 }
-                else if (series1[i - 1] > series2[i - 1] &&
-                         (series1[i ] < series2[i ] ))
+                else if (previousSeries1Value > previousSeries2Value &&
+                         currentSeries1Value < currentSeries2Value)
                 {
-                    lastCrossover = new CrossoverResult
+                    crossovers.Add(new CrossoverResult
                 {
                     Type = CrossoverType.DeathCross,
                     Date = dates[i],
-                    Series1Value = series1[i].Value,
-                    Series2Value = series2[i].Value
-                };
+                    Series1Name = series1Name,
+                    Series2Name = series2Name,
+                    Series1Value = currentSeries1Value,
+                    Series2Value = currentSeries2Value
+                });
                 }
             }
 
-            return lastCrossover;
+            return crossovers;
         }
     }
 }

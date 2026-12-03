@@ -89,18 +89,25 @@ var emaCalculator = new EmaCalculator();
 var ema9 = emaCalculator.CalculateEma(closingPrices, 9);
 var ema14 = emaCalculator.CalculateEma(closingPrices, 14);
 
-var crossover = CrossoverDetector.Detect(ema9, ema14, dates);
+var crossovers = CrossoverDetector.Detect(
+    ema9, ema14, dates, "EMA 9", "EMA 14");
 
-if (crossover != null)
+if (crossovers.Count > 0)
 {
-    Console.WriteLine($"Crossover Type: {crossover.Type}");
-    Console.WriteLine($"Crossover Date: {crossover.Date:dd.MM.yyyy}");
-    Console.WriteLine($"Series 1 Value: {crossover.Series1Value:F2}");
-    Console.WriteLine($"Series 2 Value: {crossover.Series2Value:F2}");
+    foreach (var crossover in crossovers)
+    {
+        Console.WriteLine($"Crossover Type: {crossover.Type}");
+        Console.WriteLine($"Crossover Date: {crossover.Date:dd.MM.yyyy}");
+        Console.WriteLine($"Series 1: {crossover.Series1Name}");
+        Console.WriteLine($"Series 2: {crossover.Series2Name}");
+        Console.WriteLine($"Series 1 Value: {crossover.Series1Value:F2}");
+        Console.WriteLine($"Series 2 Value: {crossover.Series2Value:F2}");
+        Console.WriteLine("--------------------------------");
+    }
 }
 else
 {
-    Console.WriteLine("No crossover detected.");
+    Console.WriteLine("No crossovers detected.");
 }
 
 for (int i = 0; i < orderedPrices.Count; i++)
